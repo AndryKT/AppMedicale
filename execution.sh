@@ -15,7 +15,7 @@ mkdir -p "$CLASSES_DIR" "$DEPLOYED_LIB"
 cp "$LIB_DIR"/*.jar "$DEPLOYED_LIB/"
 rm -f "$DEPLOYED_LIB/Sprint10-bis-api.jar"
 
-javac -encoding UTF-8 \
+javac --release 17 -encoding UTF-8 \
   -cp "$DEPLOYED_LIB/*" \
   -d "$CLASSES_DIR" \
   $(find "$SOURCE_DIR" -name "*.java")
