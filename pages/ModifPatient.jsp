@@ -1,3 +1,25 @@
+<%@page contentType="text/html;charset=UTF-8" language="java" %>
+<%@page import="model.Patient"%>
+<%!
+  private String echapperHtml(String valeur) {
+    if (valeur == null) return "";
+    return valeur.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace("\"", "&quot;").replace("'", "&#39;");
+  }
+%>
+<%
+  Patient patient = (Patient) request.getAttribute("patient");
+  Object idAttribut = request.getAttribute("id");
+  String id = idAttribut != null ? idAttribut.toString() : patient == null ? "" : patient.getId().toString();
+  String erreur = (String) request.getAttribute("erreur");
+  String nom = request.getAttribute("nom") != null ? (String) request.getAttribute("nom") : patient == null ? "" : patient.getNom();
+  String prenom = request.getAttribute("prenom") != null ? (String) request.getAttribute("prenom") : patient == null ? "" : patient.getPrenom();
+  String dateNaissance = request.getAttribute("dateNaissance") != null ? (String) request.getAttribute("dateNaissance") : patient == null ? "" : patient.getDateNaissance().toString();
+  String sexe = request.getAttribute("sexe") != null ? (String) request.getAttribute("sexe") : patient == null ? "" : patient.getSexe();
+  String telephone = request.getAttribute("telephone") != null ? (String) request.getAttribute("telephone") : patient == null ? "" : patient.getTelephone();
+  String email = request.getAttribute("email") != null ? (String) request.getAttribute("email") : patient == null ? "" : patient.getEmail();
+  String adresse = request.getAttribute("adresse") != null ? (String) request.getAttribute("adresse") : patient == null ? "" : patient.getAdresse();
+%>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,13 +31,13 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="patients.html">
+    <a class="brand" href="<%= request.getContextPath() %>/patient">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="2" width="6" height="20" rx="1.5" fill="currentColor"/><rect x="2" y="9" width="20" height="6" rx="1.5" fill="currentColor"/></svg>
       AppM&eacute;dicale
     </a>
     <nav>
-      <a href="patients.html" aria-current="page">Patients</a>
-      <a href="../login.html">D&eacute;connexion</a>
+      <a href="<%= request.getContextPath() %>/patient" aria-current="page">Patients</a>
+      <a href="<%= request.getContextPath() %>/">D&eacute;connexion</a>
     </nav>
   </header>
 
@@ -23,60 +45,54 @@
     <div class="page-head">
       <div>
         <h1>Modifier le patient</h1>
-        <p>Jean Rakoto &middot; P-0001</p>
+        <p><%= echapperHtml(prenom) %> <%= echapperHtml(nom) %> &middot; P-<%= echapperHtml(id) %></p>
       </div>
     </div>
 
-    <form class="form-card" action="#" method="post">
+    <% if (erreur != null) { %><p role="alert"><%= echapperHtml(erreur) %></p><% } %>
+    <form class="form-card" action="<%= request.getContextPath() %>/patient/modifier" method="post">
+      <input type="hidden" name="id" value="<%= echapperHtml(id) %>">
       <div class="form-grid">
         <div class="field">
           <label for="num">N&deg; de dossier</label>
-          <input type="text" id="num" name="numero" value="P-0001" readonly>
+          <input type="text" id="num" value="P-<%= echapperHtml(id) %>" readonly>
         </div>
         <div class="field">
           <label for="naissance">Date de naissance</label>
-          <input type="date" id="naissance" name="date_naissance" value="1985-03-12" required>
+          <input type="date" id="naissance" name="dateNaissance" value="<%= echapperHtml(dateNaissance) %>" required>
         </div>
         <div class="field">
           <label for="nom">Nom</label>
-          <input type="text" id="nom" name="nom" value="Rakoto" autocomplete="family-name" required>
+          <input type="text" id="nom" name="nom" value="<%= echapperHtml(nom) %>" maxlength="100" autocomplete="family-name" required>
         </div>
         <div class="field">
           <label for="prenom">Pr&eacute;nom</label>
-          <input type="text" id="prenom" name="prenom" value="Jean" autocomplete="given-name" required>
+          <input type="text" id="prenom" name="prenom" value="<%= echapperHtml(prenom) %>" maxlength="100" autocomplete="given-name" required>
         </div>
         <div class="field">
           <label for="sexe">Sexe</label>
           <select id="sexe" name="sexe" required>
             <option value="">Choisir</option>
-            <option value="M" selected>Masculin</option>
-            <option value="F">F&eacute;minin</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="groupe">Groupe sanguin</label>
-          <select id="groupe" name="groupe_sanguin">
-            <option value="">Inconnu</option>
-            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-            <option>AB+</option><option>AB-</option><option selected>O+</option><option>O-</option>
+            <option value="M" <%= "M".equals(sexe) ? "selected" : "" %>>Masculin</option>
+            <option value="F" <%= "F".equals(sexe) ? "selected" : "" %>>F&eacute;minin</option>
           </select>
         </div>
         <div class="field">
           <label for="tel">T&eacute;l&eacute;phone</label>
-          <input type="tel" id="tel" name="telephone" value="034 12 345 67" autocomplete="tel">
+          <input type="tel" id="tel" name="telephone" value="<%= echapperHtml(telephone) %>" maxlength="20" autocomplete="tel" required>
         </div>
         <div class="field">
           <label for="email">Adresse e-mail</label>
-          <input type="email" id="email" name="email" value="jean.rakoto@exemple.com" autocomplete="email">
+          <input type="email" id="email" name="email" value="<%= echapperHtml(email) %>" maxlength="254" autocomplete="email">
         </div>
         <div class="field full">
           <label for="adresse">Adresse</label>
-          <textarea id="adresse" name="adresse" autocomplete="street-address">Lot II A 45, Antananarivo</textarea>
+          <textarea id="adresse" name="adresse" maxlength="255" autocomplete="street-address" required><%= echapperHtml(adresse) %></textarea>
         </div>
       </div>
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
-        <a class="btn" href="patients.html">Annuler</a>
+        <a class="btn" href="<%= request.getContextPath() %>/patient">Annuler</a>
       </div>
     </form>
   </main>

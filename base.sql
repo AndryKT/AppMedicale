@@ -2,13 +2,6 @@ CREATE DATABASE appmedicale;
 
 \c appmedicale;
 
-CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL
-);
-
-INSERT INTO users (name) VALUES ('John Doe'), ('Jane Smith'), ('Alice Johnson');
-
 CREATE TABLE IF NOT EXISTS patients (
     id SERIAL PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
@@ -16,7 +9,8 @@ CREATE TABLE IF NOT EXISTS patients (
     dateNaissance DATE NOT NULL,
     sexe VARCHAR(10) NOT NULL CHECK (sexe IN ('M', 'F')),
     adresse VARCHAR(255) NOT NULL,
-    telephone VARCHAR(20) NOT NULL
+    telephone VARCHAR(20) NOT NULL,
+    email VARCHAR(254)
 );      
 
 INSERT INTO patients (nom, prenom, dateNaissance, sexe, adresse, telephone) VALUES

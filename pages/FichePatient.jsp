@@ -1,3 +1,15 @@
+<%@page contentType="text/html;charset=UTF-8" language="java" %>
+<%@page import="model.Patient"%>
+<%!
+  private String echapperHtml(String valeur) {
+    if (valeur == null) return "";
+    return valeur.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace("\"", "&quot;").replace("'", "&#39;");
+  }
+%>
+<%
+  Patient patient = (Patient) request.getAttribute("patient");
+%>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,37 +21,36 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="patients.html">
+    <a class="brand" href="<%= request.getContextPath() %>/patient">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="2" width="6" height="20" rx="1.5" fill="currentColor"/><rect x="2" y="9" width="20" height="6" rx="1.5" fill="currentColor"/></svg>
       AppM&eacute;dicale
     </a>
     <nav>
-      <a href="patients.html" aria-current="page">Patients</a>
-      <a href="../login.html">D&eacute;connexion</a>
+      <a href="<%= request.getContextPath() %>/patient" aria-current="page">Patients</a>
+      <a href="<%= request.getContextPath() %>/">D&eacute;connexion</a>
     </nav>
   </header>
 
   <main class="container">
     <div class="page-head">
       <div>
-        <h1>Jean Rakoto</h1>
-        <p>Dossier P-0001</p>
+        <h1><%= echapperHtml(patient.getPrenom()) %> <%= echapperHtml(patient.getNom()) %></h1>
+        <p>Dossier P-<%= patient.getId() %></p>
       </div>
       <div class="actions">
-        <a class="btn" href="patients.html">Retour &agrave; la liste</a>
-        <a class="btn btn-primary" href="patient-modifier.html">Modifier</a>
+        <a class="btn" href="<%= request.getContextPath() %>/patient">Retour &agrave; la liste</a>
+        <a class="btn btn-primary" href="<%= request.getContextPath() %>/patient/modifier?id=<%= patient.getId() %>">Modifier</a>
       </div>
     </div>
 
     <dl class="detail">
-      <dt>Nom</dt><dd>Rakoto</dd>
-      <dt>Pr&eacute;nom</dt><dd>Jean</dd>
-      <dt>Date de naissance</dt><dd>12/03/1985</dd>
-      <dt>Sexe</dt><dd>Masculin</dd>
-      <dt>Groupe sanguin</dt><dd>O+</dd>
-      <dt>T&eacute;l&eacute;phone</dt><dd>034 12 345 67</dd>
-      <dt>Adresse e-mail</dt><dd>jean.rakoto@exemple.com</dd>
-      <dt>Adresse</dt><dd>Lot II A 45, Antananarivo</dd>
+      <dt>Nom</dt><dd><%= echapperHtml(patient.getNom()) %></dd>
+      <dt>Pr&eacute;nom</dt><dd><%= echapperHtml(patient.getPrenom()) %></dd>
+      <dt>Date de naissance</dt><dd><%= patient.getDateNaissance() %></dd>
+      <dt>Sexe</dt><dd><%= "M".equals(patient.getSexe()) ? "Masculin" : "F&eacute;minin" %></dd>
+      <dt>T&eacute;l&eacute;phone</dt><dd><%= echapperHtml(patient.getTelephone()) %></dd>
+      <dt>Adresse e-mail</dt><dd><%= echapperHtml(patient.getEmail()) %></dd>
+      <dt>Adresse</dt><dd><%= echapperHtml(patient.getAdresse()) %></dd>
     </dl>
   </main>
 </body>

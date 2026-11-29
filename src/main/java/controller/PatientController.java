@@ -1,53 +1,102 @@
 package controller;
 
-import database.JpaManager;
-import model.ModelAndView;
-import java.util.List;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.util.List;
+import model.ModelAndView;
 import model.Patient;
-import model.User;
 
 @Controller
 public class PatientController {
     @UrlMapping(value = "/patient", method = "GET")
-    public ModelAndView afficherPagePatient() {
-        EntityManager entityManager = (EntityManager) JpaManager.createEntityManager();
-        List<Patient> patients;
-        try {
-            patients = entityManager
-                    .createQuery("SELECT p FROM Patient p", Patient.class)
-                    .getResultList();
-        } finally {
-            JpaManager.closeEntityManager(entityManager);
-        }
-
-        ModelAndView modelAndView = new ModelAndView("/pages/ListePatient.jsp");
-        modelAndView.addObject("patients", patients);
-        return modelAndView;
+    public ModelAndView afficherPagePatient(@Param("q") String recherche, EntityManager entityManager) {
+        return afficherListe(entityManager, recherche);
     }
 
-    @UrlMapping(value = "/patient/{id}", method = "GET")
-    public ModelAndView afficherFichePatient() {
+    @UrlMapping(value = "/patient/detail", method = "GET")
+    public ModelAndView afficherFichePatient(@Param("id") Long id, EntityManager entityManager) {
+        Patient patient = entityManager.find(Patient.class, id);
+        if (patient == null) {
+            return afficherListe(entityManager, null);
+        }
+
         ModelAndView modelAndView = new ModelAndView("/pages/FichePatient.jsp");
+        modelAndView.addObject("patient", patient);
         return modelAndView;
     }
 
     @UrlMapping(value = "/patient/form", method = "GET")
     public ModelAndView afficherFormPatient() {
-        ModelAndView modelAndView = new ModelAndView("/pages/CreationPatient.jsp");
+        return new ModelAndView("/pages/Creationpatient.jsp");
+    }
+
+    @UrlMapping(value = "/patient/creer", method = "POST")
+    public ModelAndView creerPatient(
+            Patient patient,
+            @Param("dateNaissance") String dateNaissance,
+            EntityManager entityManager) {
+        patient.setDateNaissance(LocalDate.parse(dateNaissance));
+        entityManager.getTransaction().begin();
+        entityManager.persist(patient);
+        entityManager.getTransaction().commit();
+        return afficherListe(entityManager, null);
+    }
+
+    @UrlMapping(value = "/patient/modifier", method = "GET")
+    public ModelAndView afficherFormModification(@Param("id") Long id, EntityManager entityManager) {
+        Patient patient = entityManager.find(Patient.class, id);
+        if (patient == null) {
+            return afficherListe(entityManager, null);
+        }
+
+        ModelAndView modelAndView = new ModelAndView("/pages/ModifPatient.jsp");
+        modelAndView.addObject("patient", patient);
         return modelAndView;
     }
 
-    @UrlMapping(value = "/users", method = "GET")
-    @JsonResponse
-    public List<User> users() {
-        EntityManager entityManager = (EntityManager) JpaManager.createEntityManager();
-        try {
-            return entityManager
-                    .createQuery("SELECT u FROM User u", User.class)
-                    .getResultList();
-        } finally {
-            JpaManager.closeEntityManager(entityManager);
+    @UrlMapping(value = "/patient/modifier", method = "POST")
+    public ModelAndView modifierPatient(
+            Patient patient,
+            @Param("dateNaissance") String dateNaissance,
+            EntityManager entityManager) {
+        patient.setDateNaissance(LocalDate.parse(dateNaissance));
+        entityManager.getTransaction().begin();
+        entityManager.merge(patient);
+        entityManager.getTransaction().commit();
+        return afficherListe(entityManager, null);
+    }
+
+    @UrlMapping(value = "/patient/supprimer", method = "POST")
+    public ModelAndView supprimerPatient(@Param("id") Long id, EntityManager entityManager) {
+        Patient patient = entityManager.find(Patient.class, id);
+        if (patient != null) {
+            entityManager.getTransaction().begin();
+            entityManager.remove(patient);
+            entityManager.getTransaction().commit();
         }
+        return afficherListe(entityManager, null);
+    }
+
+    private ModelAndView afficherListe(EntityManager entityManager, String recherche) {
+        List<Patient> patients;
+        if (recherche == null || recherche.isBlank()) {
+            patients = entityManager
+                    .createQuery("SELECT p FROM Patient p ORDER BY p.id", Patient.class)
+                    .getResultList();
+        } else {
+            String filtre = "%" + recherche.trim().toLowerCase() + "%";
+            patients = entityManager
+                    .createQuery(
+                            "SELECT p FROM Patient p WHERE LOWER(p.nom) LIKE :filtre "
+                                    + "OR LOWER(p.prenom) LIKE :filtre ORDER BY p.id",
+                            Patient.class)
+                    .setParameter("filtre", filtre)
+                    .getResultList();
+        }
+
+        ModelAndView modelAndView = new ModelAndView("/pages/ListePatient.jsp");
+        modelAndView.addObject("patients", patients);
+        modelAndView.addObject("recherche", recherche == null ? "" : recherche);
+        return modelAndView;
     }
 }

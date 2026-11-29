@@ -2,9 +2,17 @@
 <%@page import="java.util.List"%>
 <%@page import="model.Patient"%>
 
+<%!
+  private String echapperHtml(String valeur) {
+    if (valeur == null) return "";
+    return valeur.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace("\"", "&quot;").replace("'", "&#39;");
+  }
+%>
 <%
     List<Patient> patients = (List<Patient>) request.getAttribute("patients");
-
+    String recherche = (String) request.getAttribute("recherche");
+    String message = (String) request.getAttribute("message");
 %>
 
 <!DOCTYPE html>
@@ -18,13 +26,13 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="patients.html">
+    <a class="brand" href="<%= request.getContextPath() %>/patient">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="2" width="6" height="20" rx="1.5" fill="currentColor"/><rect x="2" y="9" width="20" height="6" rx="1.5" fill="currentColor"/></svg>
       AppM&eacute;dicale
     </a>
     <nav>
-      <a href="patients.html" aria-current="page">Patients</a>
-      <a href="../login.html">D&eacute;connexion</a>
+      <a href="<%= request.getContextPath() %>/patient" aria-current="page">Patients</a>
+      <a href="<%= request.getContextPath() %>/">D&eacute;connexion</a>
     </nav>
   </header>
 
@@ -32,14 +40,18 @@
     <div class="page-head">
       <div>
         <h1>Patients</h1>
-        <p>3 dossiers enregistr&eacute;s</p>
+        <p><%= patients.size() %> dossier(s)</p>
       </div>
-      <a class="btn btn-primary" href="patient-creer.html">Ajouter un patient</a>
+      <a class="btn btn-primary" href="<%= request.getContextPath() %>/patient/form">Ajouter un patient</a>
     </div>
 
-    <form class="search" role="search" action="#" method="get">
+    <% if (message != null) { %>
+      <p role="status"><%= echapperHtml(message) %></p>
+    <% } %>
+
+    <form class="search" role="search" action="<%= request.getContextPath() %>/patient" method="get">
       <label for="q" class="sr-only" style="position:absolute;left:-9999px">Rechercher un patient</label>
-      <input type="search" id="q" name="q" placeholder="Rechercher par nom, pr&eacute;nom ou n&deg; de dossier">
+      <input type="search" id="q" name="q" value="<%= echapperHtml(recherche) %>" placeholder="Rechercher par nom ou pr&eacute;nom">
       <button type="submit" class="btn">Rechercher</button>
     </form>
 
@@ -59,17 +71,21 @@
         <% for (Patient patient : patients) { %>
           <tr>
             <td class="num">P-<%= patient.getId() %></td>
-            <td><%= patient.getNom() %></td>
-            <td><%= patient.getPrenom() %></td>
+            <td><%= echapperHtml(patient.getNom()) %></td>
+            <td><%= echapperHtml(patient.getPrenom()) %></td>
             <td><%= patient.getDateNaissance() %></td>
-            <td><%= patient.getTelephone() %></td>
+            <td><%= echapperHtml(patient.getTelephone()) %></td>
             <td class="row-actions">
-              <a class="btn btn-small" href="<%= request.getContextPath() %>/patient/<%= patient.getId() %>">Voir</a>
-              <a class="btn btn-small" href="<%= request.getContextPath() %>/patient/<%= patient.getId() %>/modifier">Modifier</a>
-              <button type="button" class="btn btn-small btn-link-danger" data-delete="Jean Rakoto">Supprimer</button>
+              <a class="btn btn-small" href="<%= request.getContextPath() %>/patient/detail?id=<%= patient.getId() %>">Voir</a>
+              <a class="btn btn-small" href="<%= request.getContextPath() %>/patient/modifier?id=<%= patient.getId() %>">Modifier</a>
+              <button type="button" class="btn btn-small btn-link-danger"
+                      data-id="<%= patient.getId() %>"
+                      data-name="<%= echapperHtml(patient.getPrenom() + " " + patient.getNom()) %>">Supprimer</button>
             </td>
           </tr>
-
+        <% if (patients.isEmpty()) { %>
+          <tr><td colspan="6">Aucun patient trouv&eacute;.</td></tr>
+        <% } %>
         <% } %>
           
         </tbody>
@@ -79,9 +95,10 @@
 
   <!-- Confirmation de suppression -->
   <dialog id="confirm">
-    <form method="post" action="#">
+    <form method="post" action="<%= request.getContextPath() %>/patient/supprimer">
       <h2>Supprimer ce patient ?</h2>
       <p>Le dossier de <strong id="confirm-name"></strong> sera supprim&eacute; d&eacute;finitivement, avec ses ant&eacute;c&eacute;dents.</p>
+      <input type="hidden" name="id" id="delete-id">
       <div class="actions">
         <button type="button" class="btn" id="cancel">Annuler</button>
         <button type="submit" class="btn btn-danger">Supprimer le patient</button>
@@ -93,7 +110,8 @@
     const dialog = document.getElementById('confirm');
     document.querySelectorAll('[data-delete]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.getElementById('confirm-name').textContent = btn.dataset.delete;
+        document.getElementById('confirm-name').textContent = btn.dataset.name;
+        document.getElementById('delete-id').value = btn.dataset.id;
         dialog.showModal();
       });
     });
