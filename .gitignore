@@ -1,1 +1,14 @@
 *.class
+
+# Environnement virtuel Python
+QrCodeApp/venv/
+
+# Fichiers temporaires Python
+QrCodeApp/__pycache__/
+QrCodeApp/**/*.py[cod]
+
+# Variables d'environnement
+QrCodeApp/.env
+
+# Cache des tests
+QrCodeApp/.pytest_cache/

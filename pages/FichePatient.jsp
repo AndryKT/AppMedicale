@@ -51,7 +51,19 @@
       <dt>T&eacute;l&eacute;phone</dt><dd><%= echapperHtml(patient.getTelephone()) %></dd>
       <dt>Adresse e-mail</dt><dd><%= echapperHtml(patient.getEmail()) %></dd>
       <dt>Adresse</dt><dd><%= echapperHtml(patient.getAdresse()) %></dd>
+      <dt>QR Code</dt>
+      <dd>
+        <img
+          src="${pageContext.request.scheme}://${pageContext.request.serverName}:${pageContext.request.serverPort}/qrcodes/patient_${patient.getId()}_${patient.getNom()}/qrcode.png"
+          alt="QR Code du patient"
+          width="200"
+          height="200"
+        />
+      </dd>
     </dl>
+    
+
+    
   </main>
 </body>
 </html>
