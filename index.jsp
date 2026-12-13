@@ -31,9 +31,14 @@
         <h1>Connexion</h1>
         <p class="lead">Acc&eacute;dez &agrave; votre espace.</p>
 
+        <% String erreur = (String) request.getAttribute("erreur"); %>
+        <% if (erreur != null) { %>
+          <p role="alert"><%= erreur %></p>
+        <% } %>
+
         <div class="field">
-          <label for="email">Adresse e-mail</label>
-          <input type="email" id="email" name="email" autocomplete="email" placeholder="nom@exemple.com" required>
+          <label for="login">Entrer votre login</label>
+          <input type="text" id="login" name="login" autocomplete="email" placeholder="login" required>
         </div>
 
         <div class="field">
