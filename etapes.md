@@ -17,7 +17,6 @@ Qrcode d'un patient
 
 Le code se trouve dans QrCodeApp/
 
-
 # sprint 3: Decoupler
 MidleWare:
     Message broker: a installer , c'est un logiciel (RABBIT - MQ)
@@ -31,3 +30,9 @@ MidleWare:
     A demander a faire:
         quand un patient est creer et enregister dans la bdd , ca envoie une message , idPatient etc
         Quand il y a ce message , ca genere le qrcode de ce patient
+
+# sprint 4: Consultation du docteur
+Parametre et ordonnance
+Consultation 
+Fanafody :nom ,  juste posologie et duree
+Ordonnace
