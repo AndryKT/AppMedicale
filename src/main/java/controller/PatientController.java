@@ -36,12 +36,10 @@ public class PatientController {
 
     @UrlMapping(value = "/patient/creer", method = "POST")
     public ModelAndView creerPatient(
-            Personne personne,
+            Patient patient,
+            @Param("personne.dateNaissance") String dateNaissance,
             EntityManager entityManager) {
-
-        Patient patient = new Patient();
-        patient.setPersonne(personne);
-
+        patient.getPersonne().setDateNaissance(LocalDate.parse(dateNaissance));
         entityManager.getTransaction().begin();
         entityManager.persist(patient);
         entityManager.getTransaction().commit();

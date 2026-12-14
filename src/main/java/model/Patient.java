@@ -22,7 +22,7 @@ public class Patient {
     private Personne personne;
 
     public Patient(){
-
+        this.personne = new Personne();
     }
 
     public Long getId() {
