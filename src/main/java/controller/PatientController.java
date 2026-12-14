@@ -6,10 +6,12 @@ import java.util.List;
 import model.ModelAndView;
 import model.Patient;
 import model.Personne;
+import service.PatientMessageProducer;
 import model.MySession;
 
 @Controller
 public class PatientController {
+
     // @Auth(roles = {"ADMIN", "Médecin"})
     // @JsonResponse
     @UrlMapping(value = "/patient", method = "GET")
@@ -43,6 +45,14 @@ public class PatientController {
         entityManager.getTransaction().begin();
         entityManager.persist(patient);
         entityManager.getTransaction().commit();
+        try {
+            PatientMessageProducer.envoyer(
+                    patient.getId(),
+                    patient.getPersonne().getNom()
+            );
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
 
         return new ModelAndView("redirect:/patient");
     }
@@ -109,14 +119,12 @@ public class PatientController {
     //                 .setParameter("filtre", filtre)
     //                 .getResultList();
     //     }
-
     //     ModelAndView modelAndView = new ModelAndView("/pages/ListePatient.jsp");
     //     modelAndView.addObject("patients", patients);
     //     modelAndView.addObject("recherche", recherche == null ? "" : recherche);
     //     return modelAndView;
     // }
-
-    private ModelAndView afficherListe(EntityManager entityManager, String recherche ) {
+    private ModelAndView afficherListe(EntityManager entityManager, String recherche) {
         List<Patient> patients;
         if (recherche == null || recherche.isBlank()) {
             patients = entityManager
@@ -129,8 +137,8 @@ public class PatientController {
             patients = entityManager
                     .createQuery(
                             "SELECT p FROM Patient p JOIN p.personne "
-                                    + "WHERE LOWER(p.personne.nom) LIKE :filtre "
-                                    + "OR LOWER(p.personne.prenom) LIKE :filtre ORDER BY p.id",
+                            + "WHERE LOWER(p.personne.nom) LIKE :filtre "
+                            + "OR LOWER(p.personne.prenom) LIKE :filtre ORDER BY p.id",
                             Patient.class)
                     .setParameter("filtre", filtre)
                     .getResultList();
