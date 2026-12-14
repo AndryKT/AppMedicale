@@ -43,7 +43,8 @@ public class PatientController {
         entityManager.getTransaction().begin();
         entityManager.persist(patient);
         entityManager.getTransaction().commit();
-        return afficherListe(entityManager, null);
+
+        return new ModelAndView("redirect:/patient");
     }
 
     @UrlMapping(value = "/patient/modifier", method = "GET")
