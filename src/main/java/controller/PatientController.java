@@ -5,9 +5,13 @@ import java.time.LocalDate;
 import java.util.List;
 import model.ModelAndView;
 import model.Patient;
+import model.Personne;
+import model.MySession;
 
 @Controller
 public class PatientController {
+    // @Auth(roles = {"ADMIN", "Médecin"})
+    // @JsonResponse
     @UrlMapping(value = "/patient", method = "GET")
     public ModelAndView afficherPagePatient(@Param("q") String recherche, EntityManager entityManager) {
         return afficherListe(entityManager, recherche);
@@ -32,10 +36,12 @@ public class PatientController {
 
     @UrlMapping(value = "/patient/creer", method = "POST")
     public ModelAndView creerPatient(
-            Patient patient,
-            @Param("dateNaissance") String dateNaissance,
+            Personne personne,
             EntityManager entityManager) {
-        patient.setDateNaissance(LocalDate.parse(dateNaissance));
+
+        Patient patient = new Patient();
+        patient.setPersonne(personne);
+
         entityManager.getTransaction().begin();
         entityManager.persist(patient);
         entityManager.getTransaction().commit();
@@ -77,18 +83,44 @@ public class PatientController {
         return afficherListe(entityManager, null);
     }
 
-    private ModelAndView afficherListe(EntityManager entityManager, String recherche) {
+    // private ModelAndView afficherListe(EntityManager entityManager, String recherche) {
+    //     List<Patient> patients;
+    //     if (recherche == null || recherche.isBlank()) {
+    //         patients = entityManager
+    //                 .createQuery("SELECT p FROM Patient p ORDER BY p.id", Patient.class)
+    //                 .getResultList();
+    //     } else {
+    //         String filtre = "%" + recherche.trim().toLowerCase() + "%";
+    //         patients = entityManager
+    //                 .createQuery(
+    //                         "SELECT p FROM Patient p WHERE LOWER(p.nom) LIKE :filtre "
+    //                                 + "OR LOWER(p.prenom) LIKE :filtre ORDER BY p.id",
+    //                         Patient.class)
+    //                 .setParameter("filtre", filtre)
+    //                 .getResultList();
+    //     }
+
+    //     ModelAndView modelAndView = new ModelAndView("/pages/ListePatient.jsp");
+    //     modelAndView.addObject("patients", patients);
+    //     modelAndView.addObject("recherche", recherche == null ? "" : recherche);
+    //     return modelAndView;
+    // }
+
+    private ModelAndView afficherListe(EntityManager entityManager, String recherche ) {
         List<Patient> patients;
         if (recherche == null || recherche.isBlank()) {
             patients = entityManager
-                    .createQuery("SELECT p FROM Patient p ORDER BY p.id", Patient.class)
+                    .createQuery(
+                            "SELECT p FROM Patient p JOIN FETCH p.personne ORDER BY p.id",
+                            Patient.class)
                     .getResultList();
         } else {
             String filtre = "%" + recherche.trim().toLowerCase() + "%";
             patients = entityManager
                     .createQuery(
-                            "SELECT p FROM Patient p WHERE LOWER(p.nom) LIKE :filtre "
-                                    + "OR LOWER(p.prenom) LIKE :filtre ORDER BY p.id",
+                            "SELECT p FROM Patient p JOIN p.personne "
+                                    + "WHERE LOWER(p.personne.nom) LIKE :filtre "
+                                    + "OR LOWER(p.personne.prenom) LIKE :filtre ORDER BY p.id",
                             Patient.class)
                     .setParameter("filtre", filtre)
                     .getResultList();

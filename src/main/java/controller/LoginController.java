@@ -24,10 +24,10 @@ public class LoginController {
 
         try {
             Object[] utilisateur = (Object[]) entityManager.createNativeQuery(
-                    "SELECT id, login, id_personne, id_type_user "
-                    + "FROM utilisateur "
-                    + "WHERE login = :login AND mdp = :motDePasse "
-                    + "AND compte_actif = TRUE")
+                    "SELECT u.id, u.login, u.id_personne "
+                    + "FROM utilisateur u "
+                    + "WHERE u.login = :login AND u.mdp = :motDePasse "
+                    + "AND u.compte_actif = TRUE")
                     .setParameter("login", login.trim())
                     .setParameter("motDePasse", motDePasse)
                     .getSingleResult();
@@ -35,8 +35,6 @@ public class LoginController {
             session.add("utilisateurConnecte", utilisateur[0]);
             session.add("login", utilisateur[1]);
             session.add("idPersonne", utilisateur[2]);
-            session.add("idTypeUtilisateur", utilisateur[3]);
-
             ModelAndView accueil = new ModelAndView("/pages/Accueil.jsp");
             accueil.addObject("login", utilisateur[1]);
             return accueil;

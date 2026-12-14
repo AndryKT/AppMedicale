@@ -5,24 +5,24 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "patients")
+@Table(name = "patient")
 public class Patient {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nom;
-    private String prenom;
-    private LocalDate dateNaissance;
-    private String sexe;
-    private String adresse;
-    private String telephone;
-    private String email;
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
+    @JoinColumn(name = "id_personne", nullable = false, unique = true)
+    private Personne personne;
 
-    public Patient() {
+    public Patient(){
+
     }
 
     public Long getId() {
@@ -33,59 +33,42 @@ public class Patient {
         this.id = id;
     }
 
-    public String getNom() {
-        return nom;
+    public Personne getPersonne() {
+        return personne;
     }
 
-    public void setNom(String nom) {
-        this.nom = nom;
+    public void setPersonne(Personne personne) {
+        this.personne = personne;
     }
 
-    public String getPrenom() {
-        return prenom;
+    private Personne personne() {
+        if (personne == null) {
+            personne = new Personne();
+        }
+        return personne;
     }
 
-    public void setPrenom(String prenom) {
-        this.prenom = prenom;
-    }
-
-    public LocalDate getDateNaissance() {
-        return dateNaissance;
-    }
-
-    public void setDateNaissance(LocalDate dateNaissance) {
-        this.dateNaissance = dateNaissance;
-    }
+    // Accesseurs délégués : ils permettent aux formulaires existants
+    // de continuer à remplir Patient malgré la séparation des tables.
+    public String getNom() { return personne == null ? null : personne.getNom(); }
+    public void setNom(String valeur) { personne().setNom(valeur); }
+    public String getPrenom() { return personne == null ? null : personne.getPrenom(); }
+    public void setPrenom(String valeur) { personne().setPrenom(valeur); }
+    public LocalDate getDateNaissance() { return personne == null ? null : personne.getDateNaissance(); }
+    public void setDateNaissance(LocalDate valeur) { personne().setDateNaissance(valeur); }
+    public String getAdresse() { return personne == null ? null : personne.getAdresse(); }
+    public void setAdresse(String valeur) { personne().setAdresse(valeur); }
+    public String getTelephone() { return personne == null ? null : personne.getTelephone(); }
+    public void setTelephone(String valeur) { personne().setTelephone(valeur); }
+    public String getEmail() { return personne == null ? null : personne.getEmail(); }
+    public void setEmail(String valeur) { personne().setEmail(valeur); }
 
     public String getSexe() {
-        return sexe;
+        Integer sexe = personne == null ? null : personne.getSexe();
+        return sexe == null ? null : sexe == 1 ? "M" : "F";
     }
 
-    public void setSexe(String sexe) {
-        this.sexe = sexe;
-    }
-
-    public String getAdresse() {
-        return adresse;
-    }
-
-    public void setAdresse(String adresse) {
-        this.adresse = adresse;
-    }
-
-    public String getTelephone() {
-        return telephone;
-    }
-
-    public void setTelephone(String telephone) {
-        this.telephone = telephone;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
+    public void setSexe(String valeur) {
+        personne().setSexe("M".equalsIgnoreCase(valeur) ? 1 : 2);
     }
 }
