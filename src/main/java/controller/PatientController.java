@@ -62,13 +62,24 @@ public class PatientController {
     @UrlMapping(value = "/patient/modifier", method = "POST")
     public ModelAndView modifierPatient(
             Patient patient,
-            @Param("dateNaissance") String dateNaissance,
+            @Param("personne.dateNaissance") String dateNaissance,
             EntityManager entityManager) {
-        patient.setDateNaissance(LocalDate.parse(dateNaissance));
+        Patient existant = entityManager.find(Patient.class, patient.getId());
+        if (existant == null) {
+            return new ModelAndView("redirect:/patient");
+        }
+
+        existant.getPersonne().setNom(patient.getPersonne().getNom());
+        existant.getPersonne().setPrenom(patient.getPersonne().getPrenom());
+        existant.getPersonne().setDateNaissance(LocalDate.parse(dateNaissance));
+        existant.getPersonne().setSexe(patient.getPersonne().getSexe());
+        existant.getPersonne().setTelephone(patient.getPersonne().getTelephone());
+        existant.getPersonne().setEmail(patient.getPersonne().getEmail());
+        existant.getPersonne().setAdresse(patient.getPersonne().getAdresse());
+
         entityManager.getTransaction().begin();
-        entityManager.merge(patient);
         entityManager.getTransaction().commit();
-        return afficherListe(entityManager, null);
+        return new ModelAndView("redirect:/patient");
     }
 
     @UrlMapping(value = "/patient/supprimer", method = "POST")
@@ -79,7 +90,7 @@ public class PatientController {
             entityManager.remove(patient);
             entityManager.getTransaction().commit();
         }
-        return afficherListe(entityManager, null);
+        return new ModelAndView("redirect:/patient");
     }
 
     // private ModelAndView afficherListe(EntityManager entityManager, String recherche) {

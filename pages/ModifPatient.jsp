@@ -15,7 +15,7 @@
   String nom = request.getAttribute("nom") != null ? (String) request.getAttribute("nom") : patient == null ? "" : patient.getNom();
   String prenom = request.getAttribute("prenom") != null ? (String) request.getAttribute("prenom") : patient == null ? "" : patient.getPrenom();
   String dateNaissance = request.getAttribute("dateNaissance") != null ? (String) request.getAttribute("dateNaissance") : patient == null ? "" : patient.getDateNaissance().toString();
-  String sexe = request.getAttribute("sexe") != null ? (String) request.getAttribute("sexe") : patient == null ? "" : patient.getSexe();
+  String sexe = request.getAttribute("sexe") != null ? (String) request.getAttribute("sexe") : patient == null || patient.getPersonne().getSexe() == null ? "" : patient.getPersonne().getSexe().toString();
   String telephone = request.getAttribute("telephone") != null ? (String) request.getAttribute("telephone") : patient == null ? "" : patient.getTelephone();
   String email = request.getAttribute("email") != null ? (String) request.getAttribute("email") : patient == null ? "" : patient.getEmail();
   String adresse = request.getAttribute("adresse") != null ? (String) request.getAttribute("adresse") : patient == null ? "" : patient.getAdresse();
@@ -59,35 +59,35 @@
         </div>
         <div class="field">
           <label for="naissance">Date de naissance</label>
-          <input type="date" id="naissance" name="dateNaissance" value="<%= echapperHtml(dateNaissance) %>" required>
+          <input type="date" id="naissance" name="personne.dateNaissance" value="<%= echapperHtml(dateNaissance) %>" required>
         </div>
         <div class="field">
           <label for="nom">Nom</label>
-          <input type="text" id="nom" name="nom" value="<%= echapperHtml(nom) %>" maxlength="100" autocomplete="family-name" required>
+          <input type="text" id="nom" name="personne.nom" value="<%= echapperHtml(nom) %>" maxlength="100" autocomplete="family-name" required>
         </div>
         <div class="field">
           <label for="prenom">Pr&eacute;nom</label>
-          <input type="text" id="prenom" name="prenom" value="<%= echapperHtml(prenom) %>" maxlength="100" autocomplete="given-name" required>
+          <input type="text" id="prenom" name="personne.prenom" value="<%= echapperHtml(prenom) %>" maxlength="100" autocomplete="given-name" required>
         </div>
         <div class="field">
           <label for="sexe">Sexe</label>
-          <select id="sexe" name="sexe" required>
+          <select id="sexe" name="personne.sexe" required>
             <option value="">Choisir</option>
-            <option value="M" <%= "M".equals(sexe) ? "selected" : "" %>>Masculin</option>
-            <option value="F" <%= "F".equals(sexe) ? "selected" : "" %>>F&eacute;minin</option>
+            <option value="1" <%= "1".equals(sexe) ? "selected" : "" %>>Masculin</option>
+            <option value="2" <%= "2".equals(sexe) ? "selected" : "" %>>F&eacute;minin</option>
           </select>
         </div>
         <div class="field">
           <label for="tel">T&eacute;l&eacute;phone</label>
-          <input type="tel" id="tel" name="telephone" value="<%= echapperHtml(telephone) %>" maxlength="20" autocomplete="tel" required>
+          <input type="tel" id="tel" name="personne.telephone" value="<%= echapperHtml(telephone) %>" maxlength="20" autocomplete="tel" required>
         </div>
         <div class="field">
           <label for="email">Adresse e-mail</label>
-          <input type="email" id="email" name="email" value="<%= echapperHtml(email) %>" maxlength="254" autocomplete="email">
+          <input type="email" id="email" name="personne.email" value="<%= echapperHtml(email) %>" maxlength="254" autocomplete="email">
         </div>
         <div class="field full">
           <label for="adresse">Adresse</label>
-          <textarea id="adresse" name="adresse" maxlength="255" autocomplete="street-address" required><%= echapperHtml(adresse) %></textarea>
+          <textarea id="adresse" name="personne.adresse" maxlength="255" autocomplete="street-address" required><%= echapperHtml(adresse) %></textarea>
         </div>
       </div>
       <div class="form-actions">

@@ -78,7 +78,7 @@
             <td class="row-actions">
               <a class="btn btn-small" href="<%= request.getContextPath() %>/patient/detail?id=<%= patient.getId() %>">Voir</a>
               <a class="btn btn-small" href="<%= request.getContextPath() %>/patient/modifier?id=<%= patient.getId() %>">Modifier</a>
-              <button type="button" class="btn btn-small btn-link-danger"
+              <button type="button" class="btn btn-small btn-link-danger" data-delete
                       data-id="<%= patient.getId() %>"
                       data-name="<%= echapperHtml(patient.getPrenom() + " " + patient.getNom()) %>">Supprimer</button>
             </td>
