@@ -103,27 +103,6 @@ public class PatientController {
         return new ModelAndView("redirect:/patient");
     }
 
-    // private ModelAndView afficherListe(EntityManager entityManager, String recherche) {
-    //     List<Patient> patients;
-    //     if (recherche == null || recherche.isBlank()) {
-    //         patients = entityManager
-    //                 .createQuery("SELECT p FROM Patient p ORDER BY p.id", Patient.class)
-    //                 .getResultList();
-    //     } else {
-    //         String filtre = "%" + recherche.trim().toLowerCase() + "%";
-    //         patients = entityManager
-    //                 .createQuery(
-    //                         "SELECT p FROM Patient p WHERE LOWER(p.nom) LIKE :filtre "
-    //                                 + "OR LOWER(p.prenom) LIKE :filtre ORDER BY p.id",
-    //                         Patient.class)
-    //                 .setParameter("filtre", filtre)
-    //                 .getResultList();
-    //     }
-    //     ModelAndView modelAndView = new ModelAndView("/pages/ListePatient.jsp");
-    //     modelAndView.addObject("patients", patients);
-    //     modelAndView.addObject("recherche", recherche == null ? "" : recherche);
-    //     return modelAndView;
-    // }
     private ModelAndView afficherListe(EntityManager entityManager, String recherche) {
         List<Patient> patients;
         if (recherche == null || recherche.isBlank()) {
