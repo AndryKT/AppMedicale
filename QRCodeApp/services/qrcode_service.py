@@ -48,3 +48,34 @@ def generer_qrcode(patient_id, nom):
     image.save(chemin)
 
     return str(chemin), "généré"
+
+def generer_qrcode_patient(patient_id, nom):
+    dossier_base = os.getenv("QR_FOLDER", "/usr/local/patient")
+    base_url = os.getenv("APP_URL", "").rstrip("/")
+
+    dossier_patient = Path(dossier_base) / (
+        f"patient_{patient_id}_{nettoyer_nom(nom)}"
+    )
+    dossier_patient.mkdir(parents=True, exist_ok=True)
+
+    chemin = dossier_patient / "qrcode.png"
+
+    if chemin.exists():
+        return str(chemin), "déjà présent"
+
+    url = f"{base_url}/patient/detail?id={patient_id}"
+
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=10,
+        border=4,
+    )
+
+    qr.add_data(url)
+    qr.make(fit=True)
+
+    image = qr.make_image(fill_color="black", back_color="white")
+    image.save(chemin)
+
+    return str(chemin), "généré"
